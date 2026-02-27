@@ -13,8 +13,8 @@ public class Picture extends BaseEntity {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    // смежная таблица estimates
-    // каждая запись о user = 1 оценка (лайк)
+    // Смежная таблица estimates.
+    // Каждая запись о user = 1 оценка (лайк)
     // picture -> estimates <- users со связью M:M
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -28,12 +28,12 @@ public class Picture extends BaseEntity {
 
     // на стороне "многих" достаточно знать принадлежность
     @ManyToOne(fetch = FetchType.LAZY)
-    // TODO: добавить nullable = false
     @JoinColumn(name = "album_id")
     private Album album;
 
     public Picture() {}
 
+    public String getPictureId() { return id; }
     public String getPictureName() { return pictureName; }
     public void setPictureName(String pictureName) { this.pictureName = pictureName; }
     public String getDescription() { return description; }

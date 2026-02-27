@@ -1,25 +1,41 @@
 <!doctype html>
-<html lang="ru">
-    <head>
-        <title>Main page</title>
-        <meta name="author" content="Альбрандт Н. А." />
-    </head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="fragments/head"/>
+
     <body>
-        <header><h1>Храм Искусств</h1></header>
-        <nav>
-            <p>Зарегистрироваться</p>
-            <p>Войти</p>
-        </nav>
+        <header>
+            <h1>Храм Искусств</h1>
+        </header>
+
+        <div th:replace="fragments/navbar"></div>
+
         <main>
             <section>
-                <p>Картин всего: <span>0</span></p>
-                <p>Среднее число оценок на картине: 30</p>
-                <p>Оценок всего: 52</p>
+                <p>Картин всего: <span th:text="${picturesCount}"></span></p>
+                <p>Среднее число оценок на картине: <span th:text="${picturesMiddleEstimate}"></span></p>
+                <p>Самый залайканый альбом: <span th:text="${estimatesCount}"></span></p>
             </section>
             <section>
                 <h3>Топ 5 картин</h3>
+                <div th:each="p : ${topFivePictures}">
+                    <span th:text="${p.id} + ' ' + ${p.pictureName} + ' ' + ${p.albumId} + ' ' + ${p.estimates}"></span>
+                </div>
             </section>
         </main>
-        <footer>тгк_url</footer>
+
+        <section>
+            <h2 >Альбомы</h2>
+            <div th:each="rows : ${albumsList2D}">
+                <div class="albums-row">
+                    <div th:each="a : ${rows}">
+<!--                        <a th:text="${a.name}" th:href="@{/album/gallery/{album-name}(album-name=${a.name})}" th:style="'background-image: url(' + ${a.coverPath} + ');'" role="button" class="album-button"></a>-->
+                        <a th:text="${a.name} + ': background-image: url(' + ${a.coverPath} + ');'" th:href="@{/albums/gallery/{album-name}(album-name=${a.name})}" role="button"></a>
+<!--                        <a th:text="${a.name}" th:href="@{/}" th:style="'background-image: url(' + ${a.coverPath} + ');'" role="button" class="album-button"></a> -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer th:replace="fragments/footer"></footer>
     </body>
 </html>

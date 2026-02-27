@@ -9,10 +9,10 @@ public class Role extends BaseEntity {
 
     @Enumerated(EnumType.STRING)  // TODO: Поменять на численный тип
     @Column(name = "role_name", unique = true)
-    private UserRoles roleName;
+    private UserRoles name;
 
     public Role() {}
 
-    public UserRoles getRoleName() { return roleName; }
-    public void setRoleName(UserRoles roleName) { this.roleName = roleName;}
+    public UserRoles getName() { return name; }
+    public void setName(UserRoles Name) { this.name = name;}
 }

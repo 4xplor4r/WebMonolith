@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Храм Искусств - Альбом: <span th:text="${currentAlbumName}"></span></title>
+</head>
+<body>
+<header>
+    <h1>Храм Искусств</h1>
+    <h2 th:text="'Альбом: ' + ${currentAlbumName}"></h2>
+
+    <!-- Сортировка -->
+    <div class="sort-controls">
+        <span>Сортировать по:</span>
+        <a th:href="@{/albums/gallery/{name}(name=${currentAlbumName}, page=0, size=10, sortBy='pictureName')}"
+           th:class="${sortBy == 'pictureName' ? 'active' : ''}">названию</a>
+    </div>
+</header>
+
+<main>
+    <!-- Галерея картин -->
+    <div class="gallery-container">
+        <div th:each="picture : ${pictureCollection}" class="card">
+<!--            <img th:src="@{${picture.path}}"-->
+<!--                 th:alt="${picture.pictureName}"-->
+<!--                 class="picture-image"-->
+<!--                 onerror="this.src='/storage/default.jpg'">-->
+            <div class="picture-info">
+                <h3 th:text="${picture.pictureName}"></h3>
+                <p class="description" th:text="${picture.description}"></p>
+                <div class="estimates">
+                    <span class="estimate-icon">❤️</span>
+                    <span class="estimate-count" th:text="${picture.estimateCount}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Сообщение, если картин нет -->
+        <div th:if="${#lists.isEmpty(pictureCollection)}" class="no-pictures">
+            <p>В этом альбоме пока нет картин</p>
+        </div>
+    </div>
+
+    <!-- Пагинация -->
+    <nav th:if="${totalPages != null && totalPages > 1}" aria-label="Pagination" class="pagination">
+        <ul>
+            <!-- Кнопка "Назад" -->
+            <li th:if="${currentPage > 0}">
+                <a th:href="@{/albums/gallery/{name}(name=${currentAlbumName}, page=${currentPage - 1}, size=10, sortBy=${sortBy})}"
+                   class="pagination-link">← Назад</a>
+            </li>
+
+            <!-- Номера страниц -->
+            <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:class="${i == currentPage ? 'active' : ''}">
+                <a th:if="${i != currentPage}"
+                   th:href="@{/albums/gallery/{name}(name=${currentAlbumName}, page=${i}, size=10, sortBy=${sortBy})}"
+                   class="pagination-link"
+                   th:text="${i + 1}"></a>
+                <span th:if="${i == currentPage}" class="current-page" th:text="${i + 1}"></span>
+            </li>
+
+            <!-- Кнопка "Вперед" -->
+            <li th:if="${currentPage + 1 < totalPages}">
+                <a th:href="@{/albums/gallery/{name}(name=${currentAlbumName}, page=${currentPage + 1}, size=10, sortBy=${sortBy})}"
+                   class="pagination-link">Вперед →</a>
+            </li>
+        </ul>
+
+        <!-- Информация о страницах -->
+        <div class="pagination-info">
+            <span th:text="'Страница ' + (${currentPage} + 1) + ' из ' + ${totalPages}"></span>
+            <span th:text="' | Всего картин: ' + ${totalItems}"></span>
+        </div>
+    </nav>
+</main>
+<footer th:replace="fragments/footer"></footer>
+</body>
+</html>
