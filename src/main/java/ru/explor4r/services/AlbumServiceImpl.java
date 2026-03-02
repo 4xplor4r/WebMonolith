@@ -1,6 +1,7 @@
 package ru.explor4r.services;
 
 import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -12,8 +13,10 @@ import ru.explor4r.dto.GalleryPictureDto;
 import ru.explor4r.dto.MostLikedAlbumDto;
 import ru.explor4r.models.entities.Album;
 import ru.explor4r.models.entities.Picture;
+import ru.explor4r.models.entities.User;
 import ru.explor4r.repositories.AlbumRepository;
 import ru.explor4r.repositories.PictureRepository;
+import ru.explor4r.repositories.UserRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,10 +28,17 @@ import java.util.Random;
 public class AlbumServiceImpl implements AlbumService {
     private AlbumRepository albumRepository;
     private PictureRepository pictureRepository;
+    private UserRepository userRepository;
+    private final ModelMapper mapper;
 
-    public AlbumServiceImpl(AlbumRepository albumRepository, PictureRepository pictureRepository) {
+    public AlbumServiceImpl(AlbumRepository albumRepository,
+                            PictureRepository pictureRepository,
+                            UserRepository userRepository,
+                            ModelMapper mapper) {
         this.albumRepository = albumRepository;
         this.pictureRepository = pictureRepository;
+        this.userRepository = userRepository;
+        this.mapper = mapper;
     }
 
     @Override
@@ -49,6 +59,31 @@ public class AlbumServiceImpl implements AlbumService {
             pageable = PageRequest.of(page, size);
         }
         return pictureRepository.findByAlbumName(albumName, pageable);
+    }
+
+    @Transactional
+    @Override
+    public void likePictureByUser(String username, String pictureName) {
+        String pictureId = pictureRepository.findByPictureName(pictureName)
+                .map(Picture::getPictureId)
+                .orElseThrow(() -> new RuntimeException("Картина с таким именем не найдена: " + pictureName));
+        String userId = userRepository.findByUsername(username)
+                .map(User::getId)
+                .orElseThrow(() -> new RuntimeException("Пользователь с таким логином не найден: " + username));;
+
+        if (pictureRepository.existsEstimate(userId, pictureId)) {
+            pictureRepository.deleteEstimate(userId, pictureId);
+        } else {
+            pictureRepository.addEstimate(userId, pictureId);
+        }
+    }
+
+    @Override
+    public List<GalleryPictureDto> searchPictures(String searchTerm, String albumName) {
+        log.debug("Поиск картин по запросу: {}", searchTerm);
+        List<GalleryPictureDto> results = albumRepository.searchByNameOrDescription(searchTerm, albumName);
+        log.info("По запросу '{}' найдено картин: {}", searchTerm, results.size());
+        return results;
     }
 
     /*

@@ -1,24 +1,24 @@
 package ru.explor4r.dto;
 
 public class PictureDto {
-    private String id;
+    private String path;
     private String pictureName;
     private String albumId;
     private Long estimates;
 
     public PictureDto(String id, String pictureName, String albumId, Long estimates) {
-        this.id = id;
+        this.path = "/storage/" + id + ".jpg";
         this.pictureName = pictureName;
         this.albumId = albumId;
         this.estimates = estimates;
     }
 
-    public String getId() {
-        return id;
+    public String getPath() {
+        return path;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setPath(String id) {
+        this.path = id;
     }
 
     public String getPictureName() {

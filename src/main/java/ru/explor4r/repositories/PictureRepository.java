@@ -2,6 +2,7 @@ package ru.explor4r.repositories;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.repository.query.Param;
 import ru.explor4r.dto.GalleryPictureDto;
 import ru.explor4r.dto.PictureDto;
@@ -11,9 +12,28 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PictureRepository extends JpaRepository<Picture, String> {
+    /* === Запросы в Estimates === */
+    @Query("SELECT COUNT(e) > 0 FROM Picture p JOIN p.estimates e WHERE p.id = :pictureId AND e.id = :userId")
+    boolean existsEstimate(@Param("userId") String userId, @Param("pictureId") String pictureId);
+
+    @Modifying
+    @Query(value = "DELETE FROM estimates WHERE user_id = :userId AND picture_id = :pictureId", nativeQuery = true)
+    void deleteEstimate(@Param("userId") String userId, @Param("pictureId") String pictureId);
+
+    @Modifying
+    @Query(value = "INSERT INTO estimates (picture_id, user_id) VALUES (:pictureId, :userId)", nativeQuery = true)
+    void addEstimate(@Param("userId") String userId, @Param("pictureId") String pictureId);
+
+    /* === Запросы в Picture === */
+    // Поиск по имени картины
+    @Query("SELECT p FROM Picture p WHERE p.pictureName = :pictureName")
+    Optional<Picture> findByPictureName(@Param("pictureName") String pictureName);
+
+    // Вычислить количество картин
     @Query("SELECT COUNT(p.id) FROM Picture p")
     Long picturesCount();
 

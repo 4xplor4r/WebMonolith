@@ -1,36 +1,54 @@
 <!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
-    <head th:replace="fragments/head"/>
+
+    <head th:replace="fragments/head"></head>
+    <link rel="stylesheet" th:href="@{/index.css}">
 
     <body>
-        <header>
-            <h1>Храм Искусств</h1>
-        </header>
+        <header th:replace="fragments/header"></header>
 
         <div th:replace="fragments/navbar"></div>
 
         <main>
             <section>
                 <p>Картин всего: <span th:text="${picturesCount}"></span></p>
-                <p>Среднее число оценок на картине: <span th:text="${picturesMiddleEstimate}"></span></p>
-                <p>Самый залайканый альбом: <span th:text="${estimatesCount}"></span></p>
+                <p>
+                    Среднее число оценок на картине:
+                    <span th:text="${picturesMiddleEstimate}"></span>
+                </p>
+                <p>
+                    Самый залайканый альбом:
+                    <span th:text="${estimatesCount}"></span>
+                </p>
             </section>
+
             <section>
                 <h3>Топ 5 картин</h3>
                 <div th:each="p : ${topFivePictures}">
-                    <span th:text="${p.id} + ' ' + ${p.pictureName} + ' ' + ${p.albumId} + ' ' + ${p.estimates}"></span>
+                    <img th:src="@{${p.path}}"
+                         th:alt="${p.pictureName}"
+                         class="picture-image"
+                         onerror="this.src='/storage/default.jpg'">
+                    <span
+                        th:text="${p.pictureName} + '  ❤️' + ${p.estimates}"
+                    ></span>
                 </div>
             </section>
+
         </main>
 
         <section>
-            <h2 >Альбомы</h2>
+            <h2>Альбомы</h2>
             <div th:each="rows : ${albumsList2D}">
                 <div class="albums-row">
                     <div th:each="a : ${rows}">
-<!--                        <a th:text="${a.name}" th:href="@{/album/gallery/{album-name}(album-name=${a.name})}" th:style="'background-image: url(' + ${a.coverPath} + ');'" role="button" class="album-button"></a>-->
-                        <a th:text="${a.name} + ': background-image: url(' + ${a.coverPath} + ');'" th:href="@{/albums/gallery/{album-name}(album-name=${a.name})}" role="button"></a>
-<!--                        <a th:text="${a.name}" th:href="@{/}" th:style="'background-image: url(' + ${a.coverPath} + ');'" role="button" class="album-button"></a> -->
+                        <a th:text="${a.name}" th:href="@{/albums/gallery/{album-name}(album-name=${a.name})}" th:style="'background-image: url(' + ${a.coverPath} + ');'" role="button" class="album-button"></a>
+<!--                        <a-->
+<!--                            th:text="${a.name} + ': background-image: url(' + ${a.coverPath} + ');'"-->
+<!--                            th:href="@{/albums/gallery/{album-name}(album-name=${a.name})}"-->
+<!--                            role="button"-->
+<!--                        ></a>-->
+                        <!--                        <a th:text="${a.name}" th:href="@{/}" th:style="'background-image: url(' + ${a.coverPath} + ');'" role="button" class="album-button"></a> -->
                     </div>
                 </div>
             </div>

@@ -1,6 +1,7 @@
 package ru.explor4r.models.entities;
 
 import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,15 +32,42 @@ public class Picture extends BaseEntity {
     @JoinColumn(name = "album_id")
     private Album album;
 
-    public Picture() {}
+    public Picture() {
+    }
 
-    public String getPictureId() { return id; }
-    public String getPictureName() { return pictureName; }
-    public void setPictureName(String pictureName) { this.pictureName = pictureName; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public List<User> getEstimates() { return estimates; }
-    public void setEstimates(List<User> estimates) { this.estimates = estimates; }
-    public Album getAlbum() { return album; }
-    public void setAlbum(Album album) { this.album = album; }
+    public String getPictureId() {
+        return id;
+    }
+
+    public String getPictureName() {
+        return pictureName;
+    }
+
+    public void setPictureName(String pictureName) {
+        this.pictureName = pictureName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List<User> getEstimates() {
+        return estimates;
+    }
+
+    public void setEstimates(List<User> estimates) {
+        this.estimates = estimates;
+    }
+
+    public Album getAlbum() {
+        return album;
+    }
+
+    public void setAlbum(Album album) {
+        this.album = album;
+    }
 }

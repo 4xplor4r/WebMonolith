@@ -1,6 +1,7 @@
 <nav xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns:th="http://www.thymeleaf.org">
         <ul>
             <li sec:authorize="!isAuthenticated()"><a href="/users/register" role="button">Регистрация</a></li>
-            <li sec:authorize="!isAuthenticated()"><a href="/users/login" role="button" class="secondary">Вход</a></li>
+            <li sec:authorize="!isAuthenticated()"><a href="/users/login" role="button">Вход</a></li>
+            <li sec:authorize="isAuthenticated()"><a href="/users/logout" role="button">Выход</a></li>
         </ul>
 </nav>

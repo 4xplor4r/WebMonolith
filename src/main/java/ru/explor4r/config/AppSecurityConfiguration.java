@@ -32,7 +32,11 @@ public class AppSecurityConfiguration {
         http
             .csrf(csrf -> csrf.disable()) // Отключаем CSRF
             .authorizeHttpRequests(authorize -> authorize
-                    .requestMatchers("/", "/users/login", "/users/register", "/albums/gallery/**").permitAll()
+                    .requestMatchers("/",
+                            "/users/login",
+                            "/users/register",
+                            "/users/logout",
+                            "/albums/gallery/**").permitAll()
                     .anyRequest().permitAll()
             ).formLogin(form -> form
                     .loginPage("/users/login")
@@ -42,8 +46,8 @@ public class AppSecurityConfiguration {
                     .failureForwardUrl("/users/register")
                     .permitAll()
             ).rememberMe(remember -> remember
-                    .key("uniqueAndSecret") // В production использовать секрет из конфигурации
-                    .tokenValiditySeconds(86400 * 7) // 7 дней
+                    .key("uniqueAndSecret")  // В production использовать секрет из конфигурации
+                    .tokenValiditySeconds(86400 * 7)  // 7 дней
                     .userDetailsService(userDetailsService())
                     .rememberMeParameter("remember-me")
             )
