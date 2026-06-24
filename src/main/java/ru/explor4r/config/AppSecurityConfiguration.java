@@ -30,39 +30,46 @@ public class AppSecurityConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository) throws Exception {
         http
-            .csrf(csrf -> csrf.disable()) // Отключаем CSRF
-            .authorizeHttpRequests(authorize -> authorize
-                    .requestMatchers("/",
-                            "/users/login",
-                            "/users/register",
-                            "/users/logout",
-                            "/albums/gallery/**").permitAll()
-                    .anyRequest().permitAll()
-            ).formLogin(form -> form
-                    .loginPage("/users/login")
-                    .usernameParameter(UsernamePasswordAuthenticationFilter.SPRING_SECURITY_FORM_USERNAME_KEY)
-                    .passwordParameter(UsernamePasswordAuthenticationFilter.SPRING_SECURITY_FORM_PASSWORD_KEY)
-                    .defaultSuccessUrl("/", true)
-                    .failureForwardUrl("/users/register")
-                    .permitAll()
-            ).rememberMe(remember -> remember
-                    .key("uniqueAndSecret")  // В production использовать секрет из конфигурации
-                    .tokenValiditySeconds(86400 * 7)  // 7 дней
-                    .userDetailsService(userDetailsService())
-                    .rememberMeParameter("remember-me")
-            )
-            .logout(logout -> logout
-                    .logoutUrl("/users/logout")
-                    .logoutSuccessUrl("/")
-                    .invalidateHttpSession(true)
-                    .deleteCookies("JSESSIONID", "remember-me")
-                    .permitAll()
-            )
-            .securityContext(securityContext -> securityContext
-                    .securityContextRepository(securityContextRepository)
-            );
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/",
+                                "/users/login",
+                                "/users/register",
+                                "/users/logout",
+                                "/albums/gallery/**",
+                                "/api/statistics",
+                                "/api/albums/home",
+                                "/api/albums/gallery/**",
+                                "/api/pictures/**",
+                                "/storage/**").permitAll()
+                        .anyRequest().authenticated() // Защищаем все остальное!
+                )
+                .formLogin(form -> form
+                        .loginPage("/users/login")
+                        .loginProcessingUrl("/users/login") // Важно для API
+                        .usernameParameter("username")
+                        .passwordParameter("password")
+                        .defaultSuccessUrl("/", true)
+                        .failureUrl("/users/login?error=true") // Исправлено
+                        .permitAll()
+                )
+                .rememberMe(remember -> remember
+                        .key("uniqueAndSecret")
+                        .tokenValiditySeconds(86400 * 7)
+                        .userDetailsService(userDetailsService())
+                        .rememberMeParameter("remember-me")
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/users/logout")
+                        .logoutSuccessUrl("/")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID", "remember-me")
+                        .permitAll()
+                )
+                .securityContext(securityContext -> securityContext
+                        .securityContextRepository(securityContextRepository)
+                );
 
-        log.info("SecurityFilterChain настроен");
         return http.build();
     }
 

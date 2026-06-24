@@ -9,6 +9,6 @@ import ru.explor4r.models.entities.User;
 import java.util.Optional;
 
 @Repository
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository extends JpaRepository<User, String> { // String вместо Long
     Optional<User> findByUsername(String username);
 }

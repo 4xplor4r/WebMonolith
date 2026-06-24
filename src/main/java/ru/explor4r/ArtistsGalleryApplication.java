@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ArtistsGalleryApplication {
 	public static void main(String[] args) {
-		log.info("Сайт находится по адресу: http://localhost:8228/");
+		log.info("Сайт находится по адресу: http://localhost:8228/api/albums/home");
 		SpringApplication.run(ArtistsGalleryApplication.class, args);
 	}
 }
