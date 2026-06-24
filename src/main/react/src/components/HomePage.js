@@ -10,34 +10,44 @@ const HomePage = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-  const loadData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [statsRes, albumsRes] = await Promise.all([
-        api.getStatistics(),
-        api.getAlbumsWithPictures()
-      ]);
+    const loadData = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const [statsRes, albumsRes] = await Promise.all([
+          api.getStatistics(),
+          api.getAlbumsWithPictures()
+        ]);
 
-      setStatistics(statsRes.data);
-      setTopFive(statsRes.data.topFivePictures || []);
-      
-      // Нормализуем данные альбомов
-      let albumsData = albumsRes.data || [];
-      if (Array.isArray(albumsData) && albumsData.length > 0 && Array.isArray(albumsData[0])) {
-        albumsData = albumsData[0];
+        setStatistics(statsRes.data);
+        setTopFive(statsRes.data.topFivePictures || []);
+        
+        // Данные приходят в формате [[{"coverPath":"...","name":"..."}, ...]]
+        let albumsData = albumsRes.data || [];
+        
+        // Проверяем, что данные - это массив
+        if (Array.isArray(albumsData) && albumsData.length > 0) {
+          // Если первый элемент - это массив, значит данные уже в правильном формате
+          if (Array.isArray(albumsData[0])) {
+            setAlbums(albumsData);
+          } else {
+            // Если это просто массив альбомов, оборачиваем в один row
+            setAlbums([albumsData]);
+          }
+        } else {
+          setAlbums([]);
+        }
+        
+      } catch (error) {
+        console.error('Ошибка загрузки данных:', error);
+        setError('Не удалось загрузить данные');
+        setAlbums([]);
+      } finally {
+        setLoading(false);
       }
-      setAlbums(albumsData);
-      
-    } catch (error) {
-      console.error('Ошибка загрузки данных:', error);
-      setError('Не удалось загрузить данные');
-    } finally {
-      setLoading(false);
-    }
-  };
-  loadData();
-}, []);
+    };
+    loadData();
+  }, []);
 
   if (loading) {
     return <div className="loading">Загрузка...</div>;
@@ -106,8 +116,8 @@ const HomePage = () => {
         {topFive.length === 0 ? (
           <p>Нет данных для отображения</p>
         ) : (
-          topFive.map((pic) => (
-            <div key={pic.pictureName || pic.id} style={{ 
+          topFive.map((pic, index) => (
+            <div key={pic.pictureName || pic.id || index} style={{ 
               background: '#f8f9fa', 
               padding: '15px', 
               margin: '10px 0', 
@@ -162,55 +172,65 @@ const HomePage = () => {
         {albums.length === 0 ? (
           <p>Нет доступных альбомов</p>
         ) : (
-          albums.map((row, rowIndex) => (
-            <div key={rowIndex} style={{ 
-              display: 'flex', 
-              flexWrap: 'wrap', 
-              gap: '20px', 
-              marginBottom: '20px' 
-            }}>
-              {row.map((album) => (
-                <Link
-                  key={album.name}
-                  to={`/albums/gallery/${album.name}`}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '15px 25px',
-                    background: `linear-gradient(135deg, rgba(44,62,80,0.85) 0%, rgba(26,26,46,0.85) 100%), url(${album.coverPath})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    color: '#e6b800',
-                    textDecoration: 'none',
-                    borderRadius: '8px',
-                    fontWeight: '600',
-                    fontSize: '16px',
-                    transition: 'all 0.3s ease',
-                    cursor: 'pointer',
-                    minWidth: '200px',
-                    minHeight: '120px',
-                    textAlign: 'center',
-                    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.1)',
-                    fontFamily: 'Georgia, Times New Roman, serif',
-                    flex: '1 1 200px'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-3px)';
-                    e.currentTarget.style.boxShadow = '0 6px 15px rgba(0, 0, 0, 0.2)';
-                    e.currentTarget.style.color = '#ffd700';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = '0 4px 10px rgba(0, 0, 0, 0.1)';
-                    e.currentTarget.style.color = '#e6b800';
-                  }}
-                >
-                  {album.name}
-                </Link>
-              ))}
-            </div>
-          ))
+          // albums - это массив rows, каждый row - массив альбомов
+          albums.map((row, rowIndex) => {
+            // Проверяем, что row - это массив
+            if (!Array.isArray(row)) {
+              console.warn('Row is not an array:', row);
+              return null;
+            }
+            
+            return (
+              <div key={rowIndex} style={{ 
+                display: 'flex', 
+                flexWrap: 'wrap', 
+                gap: '20px', 
+                marginBottom: '20px',
+                justifyContent: 'flex-start'
+              }}>
+                {row.map((album) => (
+                  <Link
+                    key={album.name}
+                    to={`/albums/gallery/${album.name}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '15px 25px',
+                      background: `linear-gradient(135deg, rgba(44,62,80,0.85) 0%, rgba(26,26,46,0.85) 100%), url(${album.coverPath})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                      color: '#e6b800',
+                      textDecoration: 'none',
+                      borderRadius: '8px',
+                      fontWeight: '600',
+                      fontSize: '16px',
+                      transition: 'all 0.3s ease',
+                      cursor: 'pointer',
+                      minWidth: '200px',
+                      minHeight: '120px',
+                      textAlign: 'center',
+                      boxShadow: '0 4px 10px rgba(0, 0, 0, 0.1)',
+                      fontFamily: 'Georgia, Times New Roman, serif',
+                      flex: '1 1 200px'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-3px)';
+                      e.currentTarget.style.boxShadow = '0 6px 15px rgba(0, 0, 0, 0.2)';
+                      e.currentTarget.style.color = '#ffd700';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = '0 4px 10px rgba(0, 0, 0, 0.1)';
+                      e.currentTarget.style.color = '#e6b800';
+                    }}
+                  >
+                    {album.name}
+                  </Link>
+                ))}
+              </div>
+            );
+          })
         )}
       </section>
     </>

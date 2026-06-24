@@ -25,9 +25,7 @@ function App() {
             <Route 
               path="/albums/gallery/:albumName" 
               element={
-                <ProtectedRoute>
                   <GalleryPage />
-                </ProtectedRoute>
               } 
             />
             <Route path="*" element={<Navigate to="/" />} />

@@ -3,7 +3,19 @@
 html, body {
     margin: 0;
     padding: 0;
-    overflow: hidden;
+    /* Убираем overflow: hidden, чтобы страница могла скроллиться */
     background-color: #F0F7FE;
     font-family: "Roboto", sans-serif;
+    min-height: 100vh;
+}
+
+/* Добавляем, чтобы скролл был плавным */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Убираем горизонтальный скролл, если контент выходит за пределы */
+body {
+    overflow-x: hidden;
+    overflow-y: auto; /* разрешаем вертикальную прокрутку */
 }

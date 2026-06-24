@@ -3,12 +3,13 @@ package ru.explor4r.config;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.DelegatingSecurityContextRepository;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
@@ -32,7 +33,8 @@ public class AppSecurityConfiguration {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/",
+                        .requestMatchers(
+                                "/",
                                 "/users/login",
                                 "/users/register",
                                 "/users/logout",
@@ -41,16 +43,21 @@ public class AppSecurityConfiguration {
                                 "/api/albums/home",
                                 "/api/albums/gallery/**",
                                 "/api/pictures/**",
-                                "/storage/**").permitAll()
-                        .anyRequest().authenticated() // Защищаем все остальное!
+                                "/storage/**",
+                                "/api/users/register",
+                                "/api/users/login",     // Разрешаем API логин
+                                "/api/users/me"
+                        ).permitAll()
+                        .anyRequest().authenticated()
                 )
+                // Оставляем formLogin для веб-страниц
                 .formLogin(form -> form
                         .loginPage("/users/login")
-                        .loginProcessingUrl("/users/login") // Важно для API
+                        .loginProcessingUrl("/users/login")  // ТОЛЬКО ДЛЯ ВЕБ-СТРАНИЦ
                         .usernameParameter("username")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/", true)
-                        .failureUrl("/users/login?error=true") // Исправлено
+                        .defaultSuccessUrl("/api/albums/home", true)
+                        .failureUrl("/users/login?error=true")
                         .permitAll()
                 )
                 .rememberMe(remember -> remember
@@ -71,6 +78,11 @@ public class AppSecurityConfiguration {
                 );
 
         return http.build();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
     }
 
     @Bean

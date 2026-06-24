@@ -1,0 +1,26 @@
+Структура папок
+Серийный номер тома: 00000205 086D:CA62
+C:\USERS\NSUSC\WEBCOURSEPROJECT-MONOLITH\ARTISTSGALLERY\SRC\MAIN
++---java
+¦   L---ru
+¦       L---explor4r
+¦           +---config
+¦           +---controllers
+¦           ¦   L---api
+¦           +---dto
+¦           +---models
+¦           ¦   +---entities
+¦           ¦   L---enums
+¦           +---repositories
+¦           +---services
+¦           L---utils
+¦               L---validation
++---react
+¦   +---node_modules
+¦   +---public
+¦   L---src
+¦       +---api
+¦       +---components
+¦       L---context
++---resources
+L---storage

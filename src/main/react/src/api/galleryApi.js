@@ -1,7 +1,11 @@
 import axios from 'axios';
 
 // Используем переменные окружения
-const API_BASE_URL = process.env.REACT_APP_API_URL || '/api';
+// Если фронтенд запускается отдельно на порту 3000
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8228/api';
+
+// Если фронтенд отдается через Spring Boot, используйте просто '/api'
+// const API_BASE_URL = process.env.REACT_APP_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
